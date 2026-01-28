@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Digital Card</title>
+  <style>
+    
+    :root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --primary: #38bdf8;
+  --text: #f8fafc;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+
+.profile-img {
+  font-size: 50px;
+  background: var(--card);
+  width: 80px;
+  height: 80px;
+  line-height: 80px;
+  border-radius: 50%;
+  margin: 0 auto 15px;
+  border: 2px solid var(--primary);
+}
+
+.link-list {
+  margin: 30px 0;
+}
+
+.link-item {
+  background: var(--card);
+  padding: 15px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--text);
+  display: block;
+  font-weight: 600;
+  transition: 0.3s;
+  border: 1px solid transparent;
+}
+
+.link-item:hover {
+  border-color: var(--primary);
+  transform: scale(1.02);
+}
+
+.admin-panel {
+  margin-top: 40px;
+  background: #111;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+input {
+  width: 90%;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 5px;
+  border: none;
+}
+
+button {
+  background: var(--primary);
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.btn-reset { background: #ef4444; color: white; margin-left: 5px;}
+
+    
+  </style>
+</head>
+<body class="dark-theme">
+
+  <div class="container">
+    <header>
+      <div class="profile-img">👨‍💻</div>
+      <h1 id="userName">Hisam Developer</h1>
+      <p id="userBio">Frontend Dev | Jasa Web Landing Page</p>
+    </header>
+
+    <div id="linkContainer" class="link-list"></div>
+
+    <hr>
+
+    <div class="admin-panel">
+      <h3>Tambah Link Baru</h3>
+      <input type="text" id="linkTitle" placeholder="Nama Sosmed (ex: WhatsApp)">
+      <input type="text" id="linkUrl" placeholder="URL/Link">
+      <button onclick="addLink()">Tambah Link</button>
+      <button onclick="resetData()" class="btn-reset">Hapus Semua</button>
+    </div>
+  </div>
+
+  <script>
+    
+    // Ambil data dari LocalStorage saat load
+let myLinks = JSON.parse(localStorage.getItem('savedLinks')) || [];
+
+function displayLinks() {
+  const container = document.getElementById('linkContainer');
+  container.innerHTML = '';
+  
+  myLinks.forEach((link, index) => {
+    container.innerHTML += `
+      <a href="${link.url}" target="_blank" class="link-item">
+        ${link.title}
+      </a>
+    `;
+  });
+}
+
+function addLink() {
+  const title = document.getElementById('linkTitle').value;
+  const url = document.getElementById('linkUrl').value;
+
+  if(title && url) {
+    myLinks.push({ title, url });
+    localStorage.setItem('savedLinks', JSON.stringify(myLinks)); // Simpan
+    displayLinks(); // Update tampilan
+    
+    // Reset input
+    document.getElementById('linkTitle').value = '';
+    document.getElementById('linkUrl').value = '';
+  }
+}
+
+function resetData() {
+  if(confirm("Hapus semua link?")) {
+    localStorage.removeItem('savedLinks');
+    myLinks = [];
+    displayLinks();
+  }
+}
+function displayLinks() {
+  const container = document.getElementById('linkContainer');
+  container.innerHTML = '';
+  
+  myLinks.forEach((link, index) => {
+    container.innerHTML += `
+      <div style="position: relative;">
+        <a href="${link.url}" target="_blank" class="link-item">
+          ${link.title}
+        </a>
+        <button onclick="deleteSingle(${index})" style="position: absolute; right: -10px; top: -5px; background: #ef4444; border-radius: 50%; width: 20px; height: 20px; padding: 0; font-size: 10px; color: white; border: none;">X</button>
+      </div>
+    `;
+  });
+}
+
+// Fungsi baru untuk hapus satu item saja
+function deleteSingle(index) {
+  myLinks.splice(index, 1); // Buang data berdasarkan urutannya
+  localStorage.setItem('savedLinks', JSON.stringify(myLinks)); // Update storage
+  displayLinks(); // Refresh tampilan
+}
+
+// Jalankan pertama kali
+displayLinks();
+
+    
+  </script>
+</body>
+</html>
